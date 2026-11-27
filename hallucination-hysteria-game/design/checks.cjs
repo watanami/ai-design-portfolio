@@ -42,6 +42,27 @@ test('Hold release tolerance and ending boundary',()=>{
  n={beat:2,hold:2,holding:true};assert.equal(R.release(n,3.96,60),'Hold');
  assert.equal(R.ending(50),'Lost Ending');assert.equal(R.ending(51),'Clear Ending');
 });
+test('Original three Normal/Hard charts and audio windows match the saved baseline',()=>{
+ const baseline=JSON.parse(fs.readFileSync(__dirname+'/original-charts.json'));
+ for(let i=0;i<3;i++){
+  for(const mode of ['normal','hard'])assert.deepEqual(C.chart(i+1,mode),baseline.charts[i][mode]);
+  for(const key of ['bpm','start','end','bars','file'])assert.equal(C.stages[i][key],baseline.stages[i][key]);
+  for(const mode of ['normal','hard'])for(const result of ['Perfect','Good','Miss','Hold'])assert.equal(R.points(result,C.stages[i],mode),R.points(result,i+1));
+ }
+});
+test('Easy halves notes, keeps whole beats, reduces holds and penalties',()=>{
+ C.stages.forEach((s,i)=>{
+  const normal=C.chart(i+1).filter(n=>n.side==='player'),easy=C.chart(i+1,'easy').filter(n=>n.side==='player');
+  assert.ok(Math.abs(easy.length-normal.length/2)<=1);assert.equal(easy[0].beat,1);
+  assert.ok(easy.every(n=>Number.isInteger(n.beat)&&n.hold<=1));assert.ok(easy.filter(n=>n.hold).length<=normal.filter(n=>n.hold).length);
+  assert.ok(R.points('Miss',s,'easy')>R.points('Miss',s,'normal'));
+  for(const n of easy)for(const m of easy)if(m.beat>n.beat&&m.lane===n.lane)assert.ok(m.beat>n.beat+n.hold);
+ });
+});
+test('Prologue metadata defines music, story and route into the street',()=>{
+ const s=C.stages[C.firstStage-1];assert.equal(s.id,'studio-night');assert.equal(s.next,1);assert.equal(s.countdown,4);assert.equal(s.story.length,3);assert.equal(s.outro.length,3);assert.equal(s.bpm,90);assert.equal(s.start,24.03);
+ assert.deepEqual(C.order,[4,1,2,3]);for(const i of C.order)assert.ok(C.stages[i-1].art&&C.stages[i-1].sceneCue&&Array.isArray(C.stages[i-1].mechanics));
+});
 const elements=new Map(),events={},windowEvents={},sources=[],oscillators=[];
 function el(id){if(!elements.has(id))elements.set(id,{id,value:id==='volume'?'55':id==='offset'?'0':id==='player-name'?'Walker':'',checked:false,hidden:false,disabled:false,textContent:'',innerHTML:'credits',dataset:{},style:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},addEventListener(){}});return elements.get(id);}
 const painter=new Proxy({}, {get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
@@ -65,13 +86,13 @@ context.window=context;context.addEventListener=(n,f)=>windowEvents[n]=f;
 vm.createContext(context);
 for(const f of ['rules.js','charts.js'])vm.runInContext(fs.readFileSync(root+'/'+f,'utf8'),context);
 let app=fs.readFileSync(root+'/app.js','utf8').replace('ready();requestAnimationFrame(tick);',`window.check={unlock,openStory,startStage,press,release,tick,pause,resume,restart,finish,credits,ready,
- get state(){return state}, get run(){return run}, get notes(){return notes},get ctx(){return ctx},get epoch(){return epoch},get buffer(){return buffer},get action(){return mainAction},
+ get scored(){return scoredFeedback},get hints(){return laneHints},get scene(){return sceneStage},get state(){return state}, get run(){return run}, get notes(){return notes},get ctx(){return ctx},get epoch(){return epoch},get buffer(){return buffer},get action(){return mainAction},
  time(t){ctx.currentTime=epoch+latency()+Number($('offset').value)/1000+t},now};ready();`);
 vm.runInContext(app,context);const a=context.check;
 (async()=>{
- assert.equal(a.ctx,null);assert.equal(el('message-title').textContent+' '+el('message-text').textContent,'2:47 a.m. A ten-minute walk home. Keep the beat.');await a.action();assert.equal(a.state,'Story');for(let i=0;i<3;i++)await a.action();
+ assert.equal(a.ctx,null);assert.equal(el('message-title').textContent+' '+el('message-text').textContent,'One more change. 11:58 p.m. A project you cannot put down. Keep the beat through the night.');await a.action();assert.equal(a.state,'Story');for(let i=0;i<3;i++)await a.action();
  assert.equal(el('message-title').textContent,'Your arrows are on the right.');assert.equal(a.state,'Story');await a.action();assert.equal(a.epoch-a.ctx.currentTime,4);
- test('Instructions wait for readiness, then four-second countdown, default Walker',()=>{assert.equal(a.state,'Playing');assert.equal(a.run.stage,1);assert.equal(a.run.clarity,50);assert.equal(el('player-name').value,'Walker');});
+ test('Instructions wait for readiness, then four-second countdown, default Walker',()=>{assert.equal(a.state,'Playing');assert.equal(a.run.stage,4);assert.equal(a.run.clarity,50);assert.equal(el('player-name').value,'Walker');});
  for(const mode of ['normal','hard']){
   el('difficulty').value=mode;
   for(const [offset,expected] of [[0,'PERFECT'],[-.12,'SLIGHTLY EARLY'],[.12,'SLIGHTLY LATE'],[-.25,'TOO EARLY'],[.25,'TOO LATE']]){
@@ -80,12 +101,25 @@ vm.runInContext(app,context);const a=context.check;
    a.notes.forEach(note=>{if(note!==n)note.done=true;});
    a.time(n.beat*60/91+offset);a.press(n.lane,'feedback-test');a.release('feedback-test');a.tick();
    assert.equal(el('near-feedback').hidden,false);
-   assert.ok(el('near-feedback').textContent.includes(expected),mode+': '+expected);
+   if(expected.startsWith('TOO ')){assert.equal(a.hints[n.lane].text,expected);assert.equal(a.scored,null);}else assert.ok(el('near-feedback').textContent.includes(expected),mode+': '+expected);
   }
   await a.startStage(1);
   const n=a.notes.find(n=>n.side==='player');a.time(n.beat*60/91+.3);a.tick();
   assert.ok(el('near-feedback').textContent.includes('MISS'));
  }
+
+ await a.startStage(1);const scoredNote=a.notes.find(n=>n.side==='player');a.time(scoredNote.beat*60/91);a.press(scoredNote.lane,'scored');a.release('scored');
+ test('Extra early press preserves scored Perfect, combo and clarity',()=>{
+  const saved={...a.scored},combo=a.run.combo,clarity=a.run.clarity,n=a.notes.find(n=>n.side==='player'&&!n.done&&!n.hold);
+  a.time(n.beat*60/91-.25);a.press(n.lane,'extra');a.release('extra');
+  assert.deepEqual({...a.scored},saved);assert.equal(a.run.combo,combo);assert.equal(a.run.clarity,clarity);assert.equal(a.hints[n.lane].text,'TOO EARLY');
+ });
+
+ test('Extra late press preserves scored banner and top-bar Pause is visible',()=>{
+  const saved={...a.scored},combo=a.run.combo,clarity=a.run.clarity;
+  a.time(scoredNote.beat*60/91+.25);a.press(scoredNote.lane,'extra-late');a.release('extra-late');
+  assert.deepEqual({...a.scored},saved);assert.equal(a.run.combo,combo);assert.equal(a.run.clarity,clarity);assert.equal(a.hints[scoredNote.lane].text,'TOO LATE');assert.equal(el('pause-top').hidden,false);
+ });
  el('difficulty').value='normal';
  test('Normal and Hard render Perfect, early/late hits, off-window hints and misses',()=>{});
  for(const offset of [0,.12]){
@@ -115,6 +149,18 @@ vm.runInContext(app,context);const a=context.check;
  const first=a.notes.find(n=>n.side==='player');a.time(first.beat*60/115+.30);a.tick();
  assert.equal(a.state,'Stage Failed');assert.equal(a.notes.length,0);a.ctx.currentTime+=60;a.tick();assert.equal(a.state,'Stage Failed');await a.action();
  test('Failure waits indefinitely; explicit restart retries Stage3 at50',()=>{assert.equal(a.run.stage,3);assert.equal(a.run.clarity,50);assert.equal(a.state,'Playing');});
+
+ await a.startStage(4);const hold=a.notes.find(n=>n.side==='player'&&n.hold);a.time(hold.beat*60/90);a.press(hold.lane,'hold');const heldBefore={clarity:a.run.clarity,combo:a.run.combo,sound:oscillators.length,banner:{...a.scored}};a.time((hold.beat+hold.hold)*60/90);a.release('hold');
+ test('Completed hold awards two clarity, HELD cue and sound without replacing banner',()=>{assert.equal(a.run.clarity,heldBefore.clarity+2);assert.equal(a.run.combo,heldBefore.combo);assert.equal(oscillators.length,heldBefore.sound+1);assert.equal(a.hints[hold.lane].text,'HELD');assert.deepEqual({...a.scored},heldBefore.banner);});
+ for(const mode of ['easy','normal','hard']){
+  el('difficulty').value=mode;await a.startStage(4);
+  const actions=[];a.notes.filter(n=>n.side==='player').forEach(n=>{actions.push({t:n.beat*60/90,n,down:true},{t:(n.beat+(n.hold||.01))*60/90,n,down:false});});
+  actions.sort((x,y)=>x.t-y.t);for(const e of actions){a.time(e.t);if(e.down)a.press(e.n.lane,'pro'+e.n.lane);else a.release('pro'+e.n.lane);a.tick();}
+  assert.equal(a.run.misses,0);
+  a.time(64.01);a.tick();assert.equal(el('message-title').textContent,'Prologue complete');await a.action();assert.equal(a.scene,1);assert.equal(el('message-title').textContent,'Did you save?');for(let i=0;i<3;i++)await a.action();assert.equal(a.run.stage,1);assert.equal(a.state,'Playing');
+ }
+ el('difficulty').value='normal';
+ test('Prologue finishes in every difficulty and transitions directly into the street',()=>{});
  // Complete a whole chart with heads and tails at their exact times.
  for(let stage=1;stage<=3;stage++){
   await a.startStage(stage);
@@ -131,7 +177,7 @@ vm.runInContext(app,context);const a=context.check;
  await a.openStory(2);assert.equal(a.state,'Story');a.pause();await a.resume();assert.equal(a.state,'Story');assert.equal(el('message-title').textContent,'Did you pass this stop already?');a.credits();a.ready();
  test('Story pause/resume and cancellation stop looping music',()=>assert.ok(sources.every(s=>s.stopped)));
  await a.startStage(3);a.run.clarity=50;await a.finish();assert.equal(a.state,'Lost Ending');a.ctx.currentTime+=5.1;a.tick();for(let i=0;i<3;i++)a.action();
- test('Lost at50 -> street -> Start Again -> Ready works',()=>{assert.equal(a.state,'Ready');assert.equal(a.buffer,null);});
+ test('Lost at50 -> street -> Start Again -> Ready works',()=>{assert.equal(a.state,'Ready');assert.equal(a.buffer,null);assert.equal(el('start-stage').value,'1');assert.equal(a.scene,1);});
  // Complete all charts again, leaving final clarity below the Clear threshold.
  for(let stage=1;stage<=3;stage++){
   await a.startStage(stage);
