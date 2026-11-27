@@ -24,3 +24,17 @@ Micah selected **Liturgy Of The Street** by Shane Ivers for the studio prologue.
 - Volume retains the existing game mix; loudness and timing comfort remain part of Micah's preview test.
 
 The original proposal and original three game tracks are unchanged.
+
+## Dream and daylight — November 27, 2026
+
+Micah selected both recordings by Shane Ivers. Original MP3s are retained; the game excerpts, loops, filters and fades playback. Both source pages identify CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+| File | Source | Game excerpt | Grid |
+| --- | --- | --- | --- |
+| diaphanous.mp3 | https://www.silvermansound.com/free-music/diaphanous | 24.03–91.23 seconds | 100 BPM (double-time of 50), 28 bars |
+| cruise-control.mp3 | https://www.silvermansound.com/free-music/cruise-control | 27.458571–91.458571 seconds | 105 BPM, 28 bars |
+
+Credits: Music: Diaphanous by Shane Ivers - https://www.silvermansound.com
+Music: Cruise Control by Shane Ivers - https://www.silvermansound.com
+
+Waveform analysis used a 10 ms energy/transient envelope. Diaphanous aligned near phase .048 seconds, with an early accent near 24.03. Cruise Control aligned near .030, with recurring accents around 27.46, 29.75, 32.04, 34.33, 36.59 and 38.89. These are approximate waveform alignments, not a listening or physical latency test. Micah's preview playtest remains necessary for musical feel and volume.

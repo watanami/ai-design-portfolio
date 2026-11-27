@@ -131,3 +131,8 @@
  #pause-top{grid-column:3}
  .game-top .ending-reminder{grid-column:1/-1}
 }
+
+.title-screen .message-actions #name-label,.title-screen .message-actions #start-stage-label,.title-screen .message-actions #difficulty-label{font-size:16px;font-weight:700;line-height:1.45}
+
+@media(min-width:761px){.title-screen .message{padding:18px 24px}.title-screen .message-actions{gap:9px}.title-screen .stage-wrap{min-height:440px}}
+@media(max-width:760px){.game-top{min-height:0}.game-top .ending-reminder[hidden]{display:none!important}.game-top .ending-reminder{min-height:0}}

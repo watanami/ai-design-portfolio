@@ -61,7 +61,7 @@ test('Easy halves notes, keeps whole beats, reduces holds and penalties',()=>{
 });
 test('Prologue metadata defines music, story and route into the street',()=>{
  const s=C.stages[C.firstStage-1];assert.equal(s.id,'studio-night');assert.equal(s.next,1);assert.equal(s.countdown,4);assert.equal(s.story.length,3);assert.equal(s.outro.length,3);assert.equal(s.bpm,90);assert.equal(s.start,24.03);
- assert.deepEqual(C.order,[4,1,2,3]);for(const i of C.order)assert.ok(C.stages[i-1].art&&C.stages[i-1].sceneCue&&Array.isArray(C.stages[i-1].mechanics));
+ assert.deepEqual(C.order,[4,1,2,3,5,6]);for(const i of C.order)assert.ok(C.stages[i-1].art&&C.stages[i-1].sceneCue&&Array.isArray(C.stages[i-1].mechanics));
 });
 const elements=new Map(),events={},windowEvents={},sources=[],oscillators=[];
 function el(id){if(!elements.has(id))elements.set(id,{id,value:id==='volume'?'55':id==='offset'?'0':id==='player-name'?'Walker':'',checked:false,hidden:false,disabled:false,textContent:'',innerHTML:'credits',dataset:{},style:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},addEventListener(){}});return elements.get(id);}
@@ -172,8 +172,8 @@ vm.runInContext(app,context);const a=context.check;
   assert.equal(a.state,stage===3?'Clear Ending':'Story');
  }
  test('Full synthetic runs: all three real charts can complete, holds included',()=>assert.equal(a.run.misses,0));
- for(let i=0;i<3;i++)a.action();
- test('Clear -> Play Again resets to Ready and releases recording',()=>{assert.equal(a.state,'Ready');assert.equal(a.run.stage,0);assert.equal(a.run.clarity,50);assert.equal(a.buffer,null);assert.equal(a.notes.length,0);});
+ for(let i=0;i<3;i++)await a.action();
+ test('Home Clear bridge opens the dream story',()=>{assert.equal(a.state,'Story');assert.equal(a.scene,5);});a.ready();
  await a.openStory(2);assert.equal(a.state,'Story');a.pause();await a.resume();assert.equal(a.state,'Story');assert.equal(el('message-title').textContent,'Did you pass this stop already?');a.credits();a.ready();
  test('Story pause/resume and cancellation stop looping music',()=>assert.ok(sources.every(s=>s.stopped)));
  await a.startStage(3);a.run.clarity=50;await a.finish();assert.equal(a.state,'Lost Ending');a.ctx.currentTime+=5.1;a.tick();for(let i=0;i<3;i++)a.action();
@@ -190,5 +190,24 @@ vm.runInContext(app,context);const a=context.check;
   if(stage<3){assert.equal(el('message-title').textContent,'Chapter '+stage+' complete');assert.ok(el('message-text').textContent.includes('Best combo'));await a.action();}
  }
  test('Full three-stage Lost run with results and unchanged penalties',()=>{assert.equal(a.state,'Lost Ending');assert.equal(a.run.clarity,44);assert.equal(a.run.misses,14);});
+
+ for(const stage of [5,6])for(const mode of ['easy','normal','hard']){
+  el('difficulty').value=mode;await a.startStage(stage);const cfg=C.stages[stage-1],actions=[];
+  a.notes.filter(n=>n.side==='player').forEach(n=>actions.push({t:n.beat*60/cfg.bpm,n,down:true},{t:(n.beat+(n.hold||.01))*60/cfg.bpm,n,down:false}));
+  actions.sort((x,y)=>x.t-y.t);for(const e of actions){a.time(e.t);if(e.down)a.press(e.n.lane,'new'+e.n.lane);else a.release('new'+e.n.lane);a.tick();}
+  assert.equal(a.run.misses,0);a.time(cfg.end-cfg.start+.01);a.tick();await new Promise(setImmediate);assert.equal(a.state,stage===5?'Story':'Clear Ending');
+  if(stage===6){assert.equal(el('message-title').textContent,'It is still there.');for(let i=0;i<3;i++)await a.action();assert.equal(a.state,'Ready');assert.equal(el('start-stage').value,'4');}
+ }
+ test('Dream and daylight complete on Easy, Normal and Hard; Rest returns to prologue',()=>{});
+ test('Unison notes pair at the same beat without duplicate player heads',()=>{
+  for(const mode of ['easy','normal','hard']){
+   const notes=C.chart(6,mode),player=notes.filter(n=>n.side==='player');
+   assert.ok(player.some(n=>n.unison));assert.ok(player.filter(n=>n.beat>=104).every(n=>n.unison));
+   assert.equal(new Set(player.map(n=>n.beat+':'+n.lane)).size,player.length);
+   for(const n of player.filter(n=>n.unison))assert.equal(notes.filter(c=>c.side==='caller'&&c.beat===n.beat&&c.lane===n.lane).length,1);
+  }
+ });
+ await a.startStage(6);a.run.clarity=50;await a.finish();assert.equal(el('message-title').textContent,'You keep looking.');a.time(70);a.tick();await new Promise(setImmediate);for(let i=0;i<3;i++)await a.action();
+ test('Final Lost loops explicitly to the prologue, not the street',()=>{assert.equal(a.state,'Ready');assert.equal(el('start-stage').value,'4');});
  console.log(passed+' checks passed. Audio is mocked: this proves logic/scheduling, not audibility or physical latency.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
