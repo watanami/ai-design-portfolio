@@ -116,3 +116,25 @@
 .process-evidence .revision-pair img{aspect-ratio:6/5;object-fit:contain;box-sizing:border-box}
 .process-evidence .revision-pair figcaption{font-size:.95rem}
 @media(max-width:700px){.revision-pair-grid{grid-template-columns:1fr;gap:1.5rem}.process-evidence .revision-pair img{aspect-ratio:auto}.revision-pair{margin-bottom:2rem}}
+
+/* Phase 2: quiet pause remains in the top bar during play. */
+.game-top{gap:12px;align-items:center}
+#pause-top{flex:0 0 auto;min-height:36px;padding:6px 12px;font-size:15px;color:#c7bfce;background:#211d31;border:1px solid #65586e;border-radius:9px}
+#pause-top:hover,#pause-top:focus-visible{color:#fff0d5;border-color:#ffc081;background:#393047}
+#pause-top:focus-visible{outline:2px solid #ffc081;outline-offset:3px}
+
+/* A quiet, fixed place for Pause without expanding the header. */
+.game-top{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto auto}
+#pause-top{grid-column:4;grid-row:1;justify-self:end;width:auto;min-width:74px;min-height:44px}
+@media(max-width:760px){
+ .game-top{grid-template-columns:minmax(0,1fr) auto auto}
+ #pause-top{grid-column:3}
+ .game-top .ending-reminder{grid-column:1/-1}
+}
+
+.title-screen .message-actions #name-label,.title-screen .message-actions #start-stage-label,.title-screen .message-actions #difficulty-label{font-size:16px;font-weight:700;line-height:1.45}
+
+@media(min-width:761px){.title-screen .message{padding:18px 24px}.title-screen .message-actions{gap:9px}.title-screen .stage-wrap{min-height:440px}}
+@media(max-width:760px){.game-top{min-height:0}.game-top .ending-reminder[hidden]{display:none!important}.game-top .ending-reminder{min-height:0}}
+
+.final-development{padding:28px!important;border:1px solid #b78354!important;border-left:4px solid #ff9b38!important;border-radius:12px;background:#191728}.final-development>.eyebrow{color:#ffb969}.final-development .period-intro{color:#f1e7d5}.final-development h3{margin-top:30px}.documentation-period{margin-top:8px}@media(max-width:600px){.final-development{padding:20px!important}}

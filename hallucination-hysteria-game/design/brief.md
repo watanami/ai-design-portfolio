@@ -39,3 +39,7 @@ Keep all work local on hallucination-hysteria-game until Micah explicitly reques
 \n## Latest playtest revision\nThe request for minimal text is superseded by three readable screens before each chapter and three at each ending. Each waits for Continue. Stage2 uses mostly quarters with occasional eighths; Stage3 retains142 notes and115BPM. Both later stages use a−4 miss penalty. Notes now have lit facets, dark borders and a colored glow.\n
 ## Current narrative priority
 The Walker is trying to stay aware of his surroundings while struggling with gaps in memory and familiar things he cannot recall. This supersedes earlier dialogue; screens.md contains the current exact text. Sleep deprivation is part of the fictional situation, not a confirmed explanation of every perception.
+
+
+### Final chapter continuity — November 27, 2026
+The daylight chapter happens after the Walker has slept at home, not on arrival. Headphones remain off beside the pillow, including in the mirror reflection. The final rhythm is a remembered musical motif. Dialogue explicitly recalls getting home last night and waking after sleep. The clear ending recognizes that they are already home; it does not repeat arriving or removing headphones. Earlier three-stage ending notes above are historical.

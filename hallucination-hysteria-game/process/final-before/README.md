@@ -1,0 +1,1 @@
+Baseline: latest main cloned November 26, 2026. Current title screen was inspected in Codex preview. Saving screenshot bytes failed with EPERM. Pending user-supplied captures: title, gameplay, results card, process section; JPG or WebP under 250 KB each. No fabricated or old screenshots substituted.
