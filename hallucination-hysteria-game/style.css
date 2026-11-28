@@ -136,3 +136,5 @@
 
 @media(min-width:761px){.title-screen .message{padding:18px 24px}.title-screen .message-actions{gap:9px}.title-screen .stage-wrap{min-height:440px}}
 @media(max-width:760px){.game-top{min-height:0}.game-top .ending-reminder[hidden]{display:none!important}.game-top .ending-reminder{min-height:0}}
+
+.final-development{padding:28px!important;border:1px solid #b78354!important;border-left:4px solid #ff9b38!important;border-radius:12px;background:#191728}.final-development>.eyebrow{color:#ffb969}.final-development .period-intro{color:#f1e7d5}.final-development h3{margin-top:30px}.documentation-period{margin-top:8px}@media(max-width:600px){.final-development{padding:20px!important}}

@@ -40,3 +40,17 @@
 - 29 automated checks pass, including original-chart regression, holds, pause/failure, both new stages on all difficulties, unison pairing and both final routes. Audio is mocked in these checks.
 - Browser verified dream/daylight entry, story skip, real recording loading, backgrounds and rendered notes. No error/warning logs observed. Phone viewport request 390x844 produced effective CSS width433 with document width416: no horizontal overflow. Musical feel, perceived volume and physical input latency still need Micah's playtest.
 - Earlier Week 3 process content remains clearly labeled historical pending Phase 4. No publication; stop here for preview feedback.
+
+## November 27 — Home continuity revision
+Micah found the return to a studio confusing after the journey home. The dream now explicitly happens in bed at home; the final chapter is Home in daylight, checking the saved project at a home desk. The Critique is an uncertain voice of doubt, not a new visitor. Clear means leaving work alone; Lost explicitly blurs home into a memory of the studio, not an unexplained physical trip. Existing matched studio artwork remains a visual ambiguity to address in preview.
+
+## Home artwork distinction
+Replaced final daylight background with home-day-v1, generated using OpenAI image generation with room.png as edit reference. Prompt: retain the bedroom layout, tall wooden mirror left, door center-left, small desk center, bed and curtained window right; afternoon daylight, same Walker seated with laptop and backpack beside chair; restrained semi-realistic style, no text or UI. Original PNG retained and WebP optimized. Prologue studio unchanged. Final chapter story, gameplay and Clear ending share the new home image.
+
+## Recognizing home — revised ending
+Final chapter no longer checks a project: Walker wakes in bed, puts headphones on, recognizes the mirror/window/bag, and lets doubts pass. Clear ends with trusting home and resting; Lost explicitly recalls the studio as an uncertain memory. Audited all six chapter stories, prologue transition and both ending branches: sleep-to-waking and headphone continuity now explicit; missing night and Stranger remain intentionally unexplained. Dream clock is explicitly dream time. Art home-rest-v2 generated with OpenAI using home-day-v1 as reference: same bedroom, remove laptop, Walker seated calmly on bed, empty desk chair, retain restrained style and afternoon light. Historical planning notes remain historical.
+
+Mirror correction: OpenAI image edit of home-rest-v2, preserving bedroom while showing seated Walker in matching pose and the open door occluding the right side of the reflection. Saved home-rest-v3 PNG and optimized WebP; final background reference updated.
+
+## Final-project documentation
+Micah reports completing all six stages: more cohesive story, clearer nearby early/late cues, and a rested feeling on returning home. Added first-person development notes covering narrative alternatives, home imagery, mirror revision, feedback placement, pacing and control. Distinguishes Micah’s review from earlier peer/instructor testing; no new independent playtest claimed. Updated final-project identification, historical screenshot captions, AI roles and test count.

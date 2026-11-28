@@ -139,7 +139,7 @@ vm.runInContext(app,context);const a=context.check;
  for(const n of tail){a.time(n.beat*60/91);a.press(n.lane,'test');a.release('test');}
  a.time(C.stages[0].end-C.stages[0].start+.01);a.tick();
  test('58 + two Perfect =64; story waits for explicit next',()=>{assert.equal(a.run.clarity,64);assert.equal(a.state,'Story');a.ctx.currentTime+=100;a.tick();assert.equal(a.run.stage,1);assert.equal(a.state,'Story');});
- assert.equal(el('message-title').textContent,'Chapter 1 complete');await a.action();assert.equal(el('message-title').textContent,'Did you pass this stop already?');for(let i=0;i<3;i++)await a.action();assert.equal(a.run.stage,2);assert.equal(a.run.clarity,50);assert.equal(a.epoch-a.ctx.currentTime,3);
+ assert.equal(el('message-title').textContent,'Chapter 1 · The street — complete');await a.action();assert.equal(el('message-title').textContent,'Did you pass this stop already?');for(let i=0;i<3;i++)await a.action();assert.equal(a.run.stage,2);assert.equal(a.run.clarity,50);assert.equal(a.epoch-a.ctx.currentTime,3);
  a.time(5);const before=a.now(),audioSource=sources.at(-1);a.pause();
  test('Pause suspends the same audio source/clock',()=>{assert.equal(a.ctx.state,'suspended');assert.equal(a.state,'Paused');assert.equal(a.now(),before);assert.ok(!audioSource.stopped);});
  await a.resume();assert.equal(a.now(),before);
@@ -157,7 +157,7 @@ vm.runInContext(app,context);const a=context.check;
   const actions=[];a.notes.filter(n=>n.side==='player').forEach(n=>{actions.push({t:n.beat*60/90,n,down:true},{t:(n.beat+(n.hold||.01))*60/90,n,down:false});});
   actions.sort((x,y)=>x.t-y.t);for(const e of actions){a.time(e.t);if(e.down)a.press(e.n.lane,'pro'+e.n.lane);else a.release('pro'+e.n.lane);a.tick();}
   assert.equal(a.run.misses,0);
-  a.time(64.01);a.tick();assert.equal(el('message-title').textContent,'Prologue complete');await a.action();assert.equal(a.scene,1);assert.equal(el('message-title').textContent,'Did you save?');for(let i=0;i<3;i++)await a.action();assert.equal(a.run.stage,1);assert.equal(a.state,'Playing');
+  a.time(64.01);a.tick();assert.equal(el('message-title').textContent,'Prologue · The studio — complete');await a.action();assert.equal(a.scene,1);assert.equal(el('message-title').textContent,'Did you save?');for(let i=0;i<3;i++)await a.action();assert.equal(a.run.stage,1);assert.equal(a.state,'Playing');
  }
  el('difficulty').value='normal';
  test('Prologue finishes in every difficulty and transitions directly into the street',()=>{});
@@ -187,7 +187,7 @@ vm.runInContext(app,context);const a=context.check;
   actions.sort((x,y)=>x.t-y.t);
   for(const e of actions){a.time(e.t);if(e.down)a.press(e.n.lane,'lost'+e.n.lane);else a.release('lost'+e.n.lane);a.tick();}
   a.time(C.stages[stage-1].end-C.stages[stage-1].start+.01);a.tick();await new Promise(setImmediate);
-  if(stage<3){assert.equal(el('message-title').textContent,'Chapter '+stage+' complete');assert.ok(el('message-text').textContent.includes('Best combo'));await a.action();}
+  if(stage<3){assert.equal(el('message-title').textContent,'Chapter '+stage+' · '+C.stages[stage-1].name+' — complete');assert.ok(el('message-text').textContent.includes('Best combo'));await a.action();}
  }
  test('Full three-stage Lost run with results and unchanged penalties',()=>{assert.equal(a.state,'Lost Ending');assert.equal(a.run.clarity,44);assert.equal(a.run.misses,14);});
 
@@ -196,7 +196,7 @@ vm.runInContext(app,context);const a=context.check;
   a.notes.filter(n=>n.side==='player').forEach(n=>actions.push({t:n.beat*60/cfg.bpm,n,down:true},{t:(n.beat+(n.hold||.01))*60/cfg.bpm,n,down:false}));
   actions.sort((x,y)=>x.t-y.t);for(const e of actions){a.time(e.t);if(e.down)a.press(e.n.lane,'new'+e.n.lane);else a.release('new'+e.n.lane);a.tick();}
   assert.equal(a.run.misses,0);a.time(cfg.end-cfg.start+.01);a.tick();await new Promise(setImmediate);assert.equal(a.state,stage===5?'Story':'Clear Ending');
-  if(stage===6){assert.equal(el('message-title').textContent,'It is still there.');for(let i=0;i<3;i++)await a.action();assert.equal(a.state,'Ready');assert.equal(el('start-stage').value,'4');}
+  if(stage===6){assert.equal(el('message-title').textContent,'Your room.');for(let i=0;i<3;i++)await a.action();assert.equal(a.state,'Ready');assert.equal(el('start-stage').value,'4');}
  }
  test('Dream and daylight complete on Easy, Normal and Hard; Rest returns to prologue',()=>{});
  test('Unison notes pair at the same beat without duplicate player heads',()=>{

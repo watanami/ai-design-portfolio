@@ -40,7 +40,7 @@ function laneMessage(lane,text,detail=''){
 }
 function laneHint(lane,text){laneHints[lane]={text,until:clock()+.85};}
 
-for(const [key,file] of Object.entries({street:'street',stop:'bus-stop',room:'room',clear:'clear',studio:'final/studio-night-v1',day:'final/studio-day-v1'})){const im=new Image();im.onload=()=>{sceneLoaded[key]=performance.now()/1000;};im.src='art/'+file+'.webp';sceneImages[key]=im;}
+for(const [key,file] of Object.entries({street:'street',stop:'bus-stop',room:'room',clear:'clear',studio:'final/studio-night-v1',day:'final/home-rest-v4'})){const im=new Image();im.onload=()=>{sceneLoaded[key]=performance.now()/1000;};im.src='art/'+file+'.webp';sceneImages[key]=im;}
 let sceneStage=C.firstStage,story=null;
 const playerName=()=>($('player-name').value.trim()||'Walker');
 const held=lane=>[...inputSources.values()].includes(lane);
@@ -118,7 +118,7 @@ async function startStage(index){
   music(buffer,config.start,epoch,config.end-config.start+config.musicTail,config.fadeOut);
   for(const n of notes)if(n.side==='caller')tone(n.lane,epoch+R.seconds(n.beat,config.bpm),'call',.16);
   finalFade=false;
-  setState('Playing');$('stage-label').classList.remove('chapter-entry');void $('stage-label').offsetWidth;$('stage-label').classList.add('chapter-entry');hideMessage();$('stage-label').textContent=config.label+' / '+config.name+' · '+config.timeLabel;
+  setState('Playing');$('stage-label').classList.remove('chapter-entry');void $('stage-label').offsetWidth;$('stage-label').classList.add('chapter-entry');hideMessage();$('stage-label').textContent=config.label+' · '+config.name+' · '+config.timeLabel;
   $('objective').textContent=config.objective;announce(config.intro);$('game').scrollIntoView({block:'start'});
   if(document.hidden || !document.hasFocus())pause('The page lost focus. Resume when ready.');
  }catch(error){if(token!==generation)return;setState('Error');show('The track could not load',error.message+' Check the connection and try again.','Retry',loadAction);}
@@ -174,16 +174,16 @@ async function resume(){
 async function restart(){await unlock();await startStage(run.stage||C.firstStage);}
 function complete(){
  const config=stageConfig(),next=config.next;stopSound();clearInputs();setState('Story');
- show(config.label+' complete','Clarity '+run.clarity+' · Perfect '+run.perfect+' · Good '+run.good+' · Miss '+run.misses+' · Best combo '+run.bestCombo,'Continue',()=>openStory(next,config.outro),'Your results');
+ show(config.label+' · '+config.name+' — complete','Clarity '+run.clarity+' · Perfect '+run.perfect+' · Good '+run.good+' · Miss '+run.misses+' · Best combo '+run.bestCombo,'Continue',()=>openStory(next,config.outro),'Your results');
 }
 function renderStory(){
  $('skip-story').hidden=false;
  const page=story.pages[story.page],last=story.page===story.pages.length-1;
- show(page[0],page[1],last?'Begin stage':'Continue',()=>last?(stageConfig(story.next).instructions&&!story.transition?showInstructions(story.next):startStage(story.next)):(story.page++,renderStory()),stageConfig(story.next).label+' · '+(story.page+1)+' / '+story.pages.length);
+ show(page[0],page[1],last?'Begin stage':'Continue',()=>last?(stageConfig(story.next).instructions&&!story.transition?showInstructions(story.next):startStage(story.next)):(story.page++,renderStory()),stageConfig(story.next).label+' · '+stageConfig(story.next).name+' · '+(story.page+1)+' / '+story.pages.length);
 }
 function endingPages(clear,page=0){
  if(stageConfig().ending==='final'){
- const pages=clear?[['It is still there.','The project opens. The last change is saved. You recognize the choice you made.'],['Enough for today.','You can see things you might change another time. You do not have to change them now.'],['Rest.','You close the project. This time, you remember. At home, you set down your headphones and finally let yourself sleep.']]:[['You keep looking.','The project is open, but you cannot stop checking it. Every answer turns into another doubt.'],['Just one more.','Afternoon light leaves the window. You tell yourself you will stop after the next change.'],['11:58 p.m.','The cursor blinks. Your headphones are still on. One more change.']];
+ const pages=clear?[['Your room.','The last traces of the dream fade. Your reflection follows you, and afternoon light stays on the blanket. This is the room you fell asleep in.'],['The night can wait.','You still do not know who the Stranger was, or why the street felt wrong. You do not have to answer those questions now.'],['Already home.','Your headphones stay beside the pillow. You slept. You woke. The night still has gaps, but you no longer need to check where you are. You are already home.']]:[['You keep looking.','The room is familiar, then unfamiliar again. You look from the mirror to the window, trying to be certain.'],['The night returns.','For a moment, the bedroom blurs into the studio you left behind. You cannot tell whether you are remembering it or dreaming again.'],['One more time.','The clock seems to read 11:58. The beat is still there. When you are ready, follow it through the night again.']];
  show(...pages[page],page===2?'Start the night again':'Continue',()=>page===2?ready():endingPages(clear,page+1),'Ending · '+(page+1)+' / 3');return;
  }
  if(clear&&stageConfig().next){
@@ -200,7 +200,7 @@ function showInstructions(next){
 }
 async function openStory(next,pages=null){
  const token=++generation;stopSound(true);clearInputs();notes=[];story={next,page:0,pages:pages||stageConfig(next).story,transition:!!pages};sceneStage=next;endingStreet=false;
- setState('Story');$('stage-label').textContent='Between chapters · '+C.stages[next-1].name;renderStory();$('game').scrollIntoView({block:'start'});
+ setState('Story');$('stage-label').textContent=stageConfig(next).label+' · '+stageConfig(next).name;renderStory();$('game').scrollIntoView({block:'start'});
  try{
   const config=C.stages[next-1],decoded=await load(config.file);
   if(token!==generation)return;
@@ -268,7 +268,7 @@ function tick(){
  if(state==='Lost Ending'){
   const age=ctx.currentTime-endingStart;
   if(age<5){const b=Math.floor(age*115/60);if(b!==lostToneBeat){lostToneBeat=b;tone(b%4,ctx.currentTime,'call',.2);}}
-  if(age>=5&&!endingStreet){endingStreet=true;stopSound(true);if(stageConfig().ending==='final')endingLoop();announce(stageConfig().ending==='final'?'The studio returns. Start the night again when ready.':'The blurred street returns. Choose Start Again when ready.');}
+  if(age>=5&&!endingStreet){endingStreet=true;stopSound(true);if(stageConfig().ending==='final')endingLoop();announce(stageConfig().ending==='final'?'Home blurs into a memory of the studio. Start the night again when ready.':'The blurred street returns. Choose Start Again when ready.');}
  }
  draw(t);requestAnimationFrame(tick);
 }
@@ -412,7 +412,8 @@ function draw(t){
     g.globalAlpha=1-phase;g.strokeStyle=colors[lane];g.lineWidth=3;g.beginPath();g.arc(x,targetY,p.size+6+(reduced.checked?0:phase*22),0,Math.PI*2);g.stroke();g.restore();
    }
   }
-  for(const n of notes.filter(n=>n.side===(side?'player':'caller'))){
+  for(const n of notes){
+   if(n.side!==(side?'player':'caller'))continue;
    const dt=R.seconds(n.beat,bpm())-t;if(n.done||dt>2||dt<-.22&&!n.holding)continue;
    const x=p.start+n.lane*p.step,y=n.holding?targetY:targetY+dt*128;
    g.globalAlpha=(side?1:.6)*Math.min(1,Math.max(0,(p.y+p.h-y)/42));
@@ -421,8 +422,8 @@ function draw(t){
   }g.restore();
   // Cue strip above targets, separate from the incoming notes.
   if(side)for(let lane=0;lane<4;lane++)if(laneHints[lane].until>stamp){
-   const x=p.start+lane*p.step,isHeld=laneHints[lane].text==='HELD';g.save();if(!isHeld){g.fillStyle='#211a2e';g.fillRect(x-51,129,102,24);}
-   g.fillStyle=laneHints[lane].text==='HELD'?'#86f3df':'#d6c2ff';g.textAlign='center';font(isHeld?18:14,700);if(isHeld){g.shadowColor='#092c2c';g.shadowBlur=4;}g.fillText(laneHints[lane].text,x,146,98);g.restore();
+   const x=p.start+lane*p.step,isHeld=laneHints[lane].text==='HELD';g.save();
+   g.fillStyle=laneHints[lane].text==='HELD'?'#86f3df':'#d6c2ff';g.textAlign='center';font(18,700);g.shadowColor='#092c2c';g.shadowBlur=4;g.fillText(laneHints[lane].text,x,146,98);g.restore();
   }
   g.restore();
  });
@@ -483,6 +484,6 @@ window.addEventListener('blur',()=>pause('The window lost focus.'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause('The tab was hidden.');});
 window.addEventListener('pagehide',()=>{++generation;stopSound(true);ctx?.suspend();});
 const stageGroups=[...new Set(C.order.map(i=>stageConfig(i).part))];
-$('start-stage').innerHTML=stageGroups.map(part=>'<optgroup label="'+part+'">'+C.order.filter(i=>stageConfig(i).part===part).map(i=>'<option value="'+i+'">'+(stageConfig(i).isNew?'New · ':'')+stageConfig(i).label+' · '+stageConfig(i).name+'</option>').join('')+'</optgroup>').join('');
+$('start-stage').innerHTML=stageGroups.map(part=>'<optgroup label="'+part+'">'+C.order.filter(i=>stageConfig(i).part===part).map(i=>'<option value="'+i+'">'+stageConfig(i).label+' · '+stageConfig(i).name+'</option>').join('')+'</optgroup>').join('');
 ready();requestAnimationFrame(tick);
 })();
